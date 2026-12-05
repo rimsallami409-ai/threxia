@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: threxia
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: threxia
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  bank_app:
+    build: ./bank_app
+    environment:
+      DATABASE_URL: postgresql://threxia:${DB_PASSWORD}@db:5432/threxia
+    depends_on: [db]
+    ports: ["8000:8000"]
+
+volumes:
+  pgdata:
